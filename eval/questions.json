@@ -1,0 +1,23 @@
+[
+  {"id": "q01", "question": "What is the name of the novel the narrator read aloud to her grandmother?", "answerable": true, "expected_pages": [3], "expected_any": ["kashi yatre"]},
+  {"id": "q02", "question": "In which Kannada weekly magazine was Kashi Yatre published as a serial?", "answerable": true, "expected_pages": [3], "expected_any": ["karmaveera"]},
+  {"id": "q03", "question": "What was the grandmother's name?", "answerable": true, "expected_pages": [3, 6], "expected_any": ["krishtakka"]},
+  {"id": "q04", "question": "What does the word Avva mean?", "answerable": true, "expected_pages": [5], "expected_any": ["mother"]},
+  {"id": "q05", "question": "Why was the grandmother crying when the narrator came back from the wedding?", "answerable": true, "expected_pages": [7, 8], "expected_any": ["read", "could not understand"]},
+  {"id": "q06", "question": "How old was the grandmother when she decided to learn the alphabet?", "answerable": true, "expected_pages": [7, 8, 11, 12], "expected_any": ["62", "sixty-two", "sixty two"]},
+  {"id": "q07", "question": "What deadline did the grandmother set for learning to read?", "answerable": true, "expected_pages": [8, 11], "expected_any": ["saraswati", "dassara"]},
+  {"id": "q08", "question": "What did the narrator become when she grew up?", "answerable": true, "expected_pages": [8], "expected_any": ["computer science", "teacher"]},
+  {"id": "q09", "question": "Why did the grandmother touch the narrator's feet?", "answerable": true, "expected_pages": [9], "expected_any": ["teacher", "respect"]},
+  {"id": "q10", "question": "Who is the author of the novel Kashi Yatre?", "answerable": true, "expected_pages": [9], "expected_any": ["triveni"]},
+  {"id": "q11", "question": "Who wrote the story How I Taught My Grandmother to Read?", "answerable": true, "expected_pages": [9], "expected_any": ["sudha murty"]},
+  {"id": "q12", "question": "Which body designs and implements the Adult Education Programme in India?", "answerable": true, "expected_pages": [21], "expected_any": ["national literacy mission", "nlma"]},
+  {"id": "q13", "question": "What does NCFE stand for?", "answerable": true, "expected_pages": [21], "expected_any": ["national centre for financial education", "national center for financial education"]},
+  {"id": "q14", "question": "Which school grades does the Early Literacy Project target?", "answerable": true, "expected_pages": [22], "expected_any": ["1, 2", "1,2", "grades 1"]},
+  {"id": "q15", "question": "Which organisation promotes cultural literacy through training programmes?", "answerable": true, "expected_pages": [22], "expected_any": ["cultural resources", "ccrt"]},
+  {"id": "q16", "question": "Who is the poet of Bharat Our Land?", "answerable": true, "expected_pages": [25], "expected_any": ["bharati"]},
+  {"id": "q17", "question": "Which river does the poem describe as generous?", "answerable": true, "expected_pages": [24, 25], "expected_any": ["ganga"]},
+  {"id": "q18", "question": "What is the capital of France?", "answerable": false},
+  {"id": "q19", "question": "How do I deploy a Helm chart to a Kubernetes cluster?", "answerable": false},
+  {"id": "q20", "question": "In which year was Sudha Murty born?", "answerable": false},
+  {"id": "q21", "question": "How much did the Kashi Yatre novel cost?", "answerable": false}
+]

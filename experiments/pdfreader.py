@@ -1,7 +1,7 @@
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_ollama import ChatOllama
 
-loader = PyPDFLoader("doc-ai/sample.pdf")
+loader = PyPDFLoader("data/docs/sample.pdf")
 documents = loader.load()
 
 text = "\n".join(doc.page_content for doc in documents)

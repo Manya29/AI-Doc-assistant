@@ -1,4 +1,11 @@
 .venv/
 __pycache__/
+.pytest_cache/
 .env
 *.pdf
+
+# Built vector index (recreate with: python -m docai.ingest)
+chroma_db/
+
+# Per-run eval output (the summary goes in the README)
+eval/results/
