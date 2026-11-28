@@ -1,0 +1,17 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Ollama runs on the host, not in the container.
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      DOCS_DIR: ${DOCS_DIR:-data/docs}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # needed on Linux; Docker Desktop has it already
+    volumes:
+      - ./data:/app/data:ro
+      - chroma:/app/chroma_db
+
+volumes:
+  chroma:

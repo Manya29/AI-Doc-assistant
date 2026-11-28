@@ -14,6 +14,11 @@ class Source:
     page: int
     score: float
     text: str
+    section: str = ""
+
+    @property
+    def location(self) -> str:
+        return f'section "{self.section}"' if self.section else f"page {self.page}"
 
 
 @dataclass
@@ -30,7 +35,7 @@ class Answer:
 
 def build_prompt(question: str, sources: list[Source]) -> str:
     context = "\n\n".join(
-        f"[{i}] ({s.source}, page {s.page})\n{s.text}" for i, s in enumerate(sources, start=1)
+        f"[{i}] ({s.source}, {s.location})\n{s.text}" for i, s in enumerate(sources, start=1)
     )
     # Small models refuse too often when the refusal rule comes first, so the prompt asks them
     # to look for the answer before it allows "I don't know".
@@ -66,7 +71,7 @@ class DocAssistant:
         hits = self.store.similarity_search_with_relevance_scores(question, k=self.top_k)
         return [
             Source(source=d.metadata.get("source", "?"), page=int(d.metadata.get("page", 0)),
-                   score=round(float(score), 3), text=d.page_content)
+                   score=round(float(score), 3), text=d.page_content, section=d.metadata.get("section", ""))
             for d, score in hits
         ]
 

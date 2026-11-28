@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from docai.assistant import DocAssistant
 from docai.config import settings
 
-app = FastAPI(title="doc-ai", description="Ask questions about your PDFs, with page citations.")
+app = FastAPI(title="doc-ai", description="Ask questions about your documents, with citations.")
 STATIC = Path(__file__).parent / "static"
 
 
@@ -25,6 +25,7 @@ class AskRequest(BaseModel):
 class SourceOut(BaseModel):
     source: str
     page: int
+    section: str = ""
     score: float
     snippet: str
 
@@ -58,6 +59,6 @@ def ask(req: AskRequest, assistant: DocAssistant = Depends(get_assistant)) -> As
         answer=result.answer,
         refused=result.refused,
         latency_ms=result.latency_ms,
-        sources=[SourceOut(source=s.source, page=s.page, score=s.score, snippet=s.text[:300])
+        sources=[SourceOut(source=s.source, page=s.page, section=s.section, score=s.score, snippet=s.text[:300])
                  for s in result.sources],
     )

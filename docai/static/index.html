@@ -27,7 +27,7 @@
 <body>
 <header>
   <h1>doc-ai</h1>
-  <p>Answers come only from your indexed PDFs, with page citations. Runs locally on Ollama.</p>
+  <p>Answers come only from your indexed documents, with citations. Runs locally on Ollama.</p>
 </header>
 <main id="log"></main>
 <form id="f">
@@ -61,7 +61,7 @@ form.addEventListener("submit", async (ev) => {
     const ol = el("ol");
     data.sources.forEach(s => {
       const li = el("li");
-      li.append(el("strong", null, `${s.source}, page ${s.page}`), ` (score ${s.score.toFixed(2)}) — ${s.snippet}…`);
+      li.append(el("strong", null, `${s.source}, ${s.section ? "section: " + s.section : "page " + s.page}`), ` (score ${s.score.toFixed(2)}) — ${s.snippet}…`);
       ol.append(li);
     });
     d.append(ol); box.append(d);

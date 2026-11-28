@@ -29,6 +29,10 @@ def first_hit_rank(pages: list[int], expected: list[int]) -> int | None:
     return None
 
 
+def first_source_rank(sources: list[str], expected: list[str]) -> int | None:
+    return next((rank for rank, name in enumerate(sources, start=1) if name in expected), None)
+
+
 def answer_matches(answer: str, expected_any: list[str]) -> bool:
     text = answer.lower()
     return any(phrase.lower() in text for phrase in expected_any)
@@ -74,10 +78,14 @@ def main() -> None:
             result = assistant.ask(q["question"])
             sources, answer, refused, latency = result.sources, result.answer, result.refused, result.latency_ms
         pages = [s.page for s in sources]
+        rank = None
+        if q["answerable"]:
+            rank = (first_source_rank([s.source for s in sources], q["expected_sources"])
+                    if "expected_sources" in q else first_hit_rank(pages, q.get("expected_pages", [])))
         row = {
             "id": q["id"], "question": q["question"], "answerable": q["answerable"],
             "retrieved_pages": pages, "top_score": sources[0].score if sources else 0.0,
-            "hit_rank": first_hit_rank(pages, q.get("expected_pages", [])) if q["answerable"] else None,
+            "hit_rank": rank, "retrieved_sources": [s.source for s in sources],
             "answer": answer, "refused": refused, "latency_ms": latency,
         }
         row["correct"] = (q["answerable"] and not refused and answer_matches(answer, q["expected_any"])) \
