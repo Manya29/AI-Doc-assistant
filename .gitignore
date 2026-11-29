@@ -9,3 +9,7 @@ chroma_db/
 
 # Per-run eval output (the summary goes in the README)
 eval/results/
+
+# Downloaded Kubernetes docs (get them with scripts/fetch_k8s_docs.py)
+data/k8s/
+chroma_k8s/

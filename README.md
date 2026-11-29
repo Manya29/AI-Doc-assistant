@@ -1,12 +1,13 @@
-# doc-ai: local PDF question answering with citations
+# doc-ai: local document question answering with citations
 
-A retrieval-augmented generation (RAG) assistant that answers questions about your PDFs.
-Every answer cites the page it came from, and when the documents don't contain the answer it says
+A retrieval-augmented generation (RAG) assistant that answers questions about your PDF and Markdown
+files, for example the official Kubernetes troubleshooting docs. Every answer lists its sources
+(page or section), and when the documents don't contain the answer it says
 **"I don't know"** instead of guessing. Everything runs locally on [Ollama](https://ollama.com),
 so no document text leaves the machine and there is no API cost.
 
 ```
-PDFs ──► clean text ──► chunk (1000 chars, 200 overlap) ──► embed (nomic-embed-text) ──► Chroma (on disk)
+PDF/MD ──► clean text ──► chunk (1000 chars, 200 overlap) ──► embed (nomic-embed-text) ──► Chroma (on disk)
                                                                                          │
 question ──► embed ──► top-4 similar chunks ──► best score < 0.5? ──yes──► "I don't know" (no LLM call)
                                                       │ no
@@ -54,8 +55,55 @@ API example:
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -ContentType "application/json" -Body '{"question": "Who wrote Kashi Yatre?"}'
 ```
 
+## Run with Docker
+Ollama stays on your machine; the app runs in a container and connects to it.
+```powershell
+docker compose up -d --build
+docker compose exec app python -m docai.ingest
+```
+Then open http://127.0.0.1:8000. Stop it with `docker compose down`.
+
+Markdown files (`.md`) work as well as PDFs; their citations name the section instead of a page.
+
+## Try it on the Kubernetes docs
+`scripts/fetch_k8s_docs.py` downloads 15 troubleshooting-related pages (about 377 KB) from
+[kubernetes/website](https://github.com/kubernetes/website), licensed CC BY 4.0. They are not
+committed to this repo.
+```powershell
+python scripts/fetch_k8s_docs.py
+$env:DOCS_DIR = "data/k8s"; $env:CHROMA_DIR = "chroma_k8s"
+python -m docai.ingest
+python -m docai.ask "What does the OOMKilled reason indicate?"
+python -m eval.run_eval --questions eval/k8s_questions.json
+```
+With Docker, set `$env:DOCS_DIR = "data/k8s"` before `docker compose up -d`, then run the ingest
+command above. The container keeps one index at a time.
+
 ## Evaluation results
-Test document: a 32-page English textbook chapter. Questions are in `eval/questions.json`.
+### Kubernetes docs (259 sections, 535 chunks)
+25 questions in `eval/k8s_questions.json`: 20 answerable, 5 not. Same settings as below.
+
+| Metric | Result |
+|---|---|
+| Retrieval hit rate (right file in top 4) | 100% (20/20) |
+| MRR | 0.96 |
+| Answer accuracy | **65%** (13/20) |
+| Correct "I don't know" on unanswerable questions | 100% (5/5) |
+| Answerable questions wrongly refused | 6 |
+| Median time per answer | ~16 s |
+
+The first scoring gave 60% (12/20): one correct answer used the docs' wording ("restrict access")
+and the answer key only accepted "throttl". The key was fixed and the saved answers re-scored.
+
+**Read these numbers with care:**
+- The questions were written from the same pages (drafted with AI assistance), so this is an easy test.
+- Retrieval is scored by file, not by section, so 100% does not mean the exact passage was found.
+- Off-topic questions scored 0.42 to 0.58, mostly above the 0.5 cutoff, so refusing them depended
+  on the model, not the score guard.
+- Most misses are the 3B model refusing although the right file was retrieved.
+
+### PDF textbook chapter
+Test document: a 32-page English textbook chapter (the first test set). Questions are in `eval/questions.json`.
 
 Final settings: chunk size 1000, overlap 200, top-4 retrieval, refusal cutoff 0.5,
 qwen2.5:3b on CPU (laptop, no GPU).

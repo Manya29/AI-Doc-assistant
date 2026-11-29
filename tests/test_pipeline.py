@@ -93,6 +93,28 @@ def test_prefixed_embeddings_add_nomic_task_prefixes():
     assert inner.query == "search_query: who?"
 
 
+def test_markdown_is_cleaned_and_split_into_sections(tmp_path):
+    from docai.ingest import load_documents
+
+    (tmp_path / "pods.md").write_text(
+        "---\ntitle: Pods\n---\n<!-- overview -->\n"
+        'A {{< glossary_tooltip text="Pod" term_id="pod" >}} runs [containers](/docs/c/).\n\n'
+        "## Restart policy {#restart}\n\n```shell\n# not a heading\n```\n",
+        encoding="utf-8",
+    )
+    docs = load_documents(str(tmp_path))
+    assert [d.metadata["section"] for d in docs] == ["Introduction", "Restart policy"]
+    assert docs[0].page_content == "A Pod runs containers."
+    assert "# not a heading" in docs[1].page_content
+
+
+def test_eval_matches_expected_file_names():
+    from eval.run_eval import first_source_rank
+
+    assert first_source_rank(["a.md", "b.md"], ["b.md"]) == 2
+    assert first_source_rank(["a.md"], ["b.md"]) is None
+
+
 def test_eval_scoring_helpers():
     assert first_hit_rank([9, 3, 5], [3]) == 2
     assert first_hit_rank([9, 4], [3]) is None

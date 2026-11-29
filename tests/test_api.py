@@ -21,7 +21,7 @@ def test_health():
 def test_ask_returns_answer_with_citations():
     body = client.post("/ask", json={"question": "Who wrote Kashi Yatre?"}).json()
     assert body["answer"] == "Triveni [1]"
-    assert body["sources"][0] == {"source": "book.pdf", "page": 9, "score": 0.81,
+    assert body["sources"][0] == {"source": "book.pdf", "page": 9, "section": "", "score": 0.81,
                                   "snippet": "Kashi Yatre by Triveni"}
 
 

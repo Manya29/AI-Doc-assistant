@@ -13,13 +13,13 @@ from docai.assistant import DocAssistant
 def show(assistant: DocAssistant, question: str, retrieve_only: bool) -> None:
     if retrieve_only:
         for i, s in enumerate(assistant.retrieve(question), start=1):
-            print(f"[{i}] {s.source} p.{s.page}  score={s.score:.3f}\n    {s.text[:200]!r}\n")
+            print(f"[{i}] {s.source} {s.location}  score={s.score:.3f}\n    {s.text[:200]!r}\n")
         return
     result = assistant.ask(question)
     print(f"\n{result.answer}\n")
     print("Sources:")
     for i, s in enumerate(result.sources, start=1):
-        print(f"  [{i}] {s.source} page {s.page} (score {s.score:.2f})")
+        print(f"  [{i}] {s.source} {s.location} (score {s.score:.2f})")
     print(f"({result.latency_ms} ms{', refused' if result.refused else ''})\n")
 
 
